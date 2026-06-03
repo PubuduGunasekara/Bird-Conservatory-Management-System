@@ -1,210 +1,185 @@
-# 🦅 Bird Conservatory Management System
+<div align="center">
 
-A Java OOP application that models a bird conservatory capable of housing, tracking, and managing multiple bird classifications across a set of aviaries. Built as part of **CS5010 – Program Design Paradigms (Lab 1)**.
+# Bird Conservatory Management System
 
----
+### A Java application that models a bird conservatory: seven kinds of birds, rules for which birds can be housed, food tracking across the whole conservatory, and a guest directory
 
-## 📋 Table of Contents
+[![Java](https://img.shields.io/badge/Java-OOP_Design-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![JUnit](https://img.shields.io/badge/Tested_with-JUnit-25A162?style=flat-square&logo=junit5&logoColor=white)](https://junit.org/)
+[![Course](https://img.shields.io/badge/CS5010-Northeastern_University-C8102E?style=flat-square)](https://www.khoury.northeastern.edu/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-- [Overview](#overview)
-- [Project Structure](#project-structure)
-- [Class Hierarchy](#class-hierarchy)
-- [Features](#features)
-- [Aviary Assignment Rules](#aviary-assignment-rules)
-- [Enums](#enums)
-- [How to Run](#how-to-run)
-- [Running Tests](#running-tests)
-- [Building a JAR](#building-a-jar)
-- [Tech Stack](#tech-stack)
+</div>
 
 ---
 
-## Overview
+## Demo
 
-The conservatory tracks **7 bird classifications**:
+This is a console application, so there is no website to visit. `Main` rescues a few birds, assigns them to aviaries, and prints the food tally and guest directory.
 
-| Classification | Defining Characteristic |
+<!-- ADD A SAMPLE RUN HERE.
+     Take a screenshot of your terminal running Main, save it in docs/screenshots/,
+     and uncomment the line below. -->
+
+<!-- ![Sample output](docs/screenshots/conservatory-run.png) -->
+
+---
+
+## What is this, in plain English?
+
+Imagine running a small bird conservatory. Birds get rescued and need to be housed, but not all birds are the same: a hawk, an owl, a penguin, and a duck have different traits and eat different things. Some rules apply too, like never housing a species that is extinct.
+
+This program models all of that. It knows about seven kinds of birds, decides which aviary a rescued bird can go into, tallies up how much of each food type the whole conservatory needs, and can print a directory so a visitor can find where each bird lives.
+
+---
+
+## What it does
+
+- Models **seven bird types**: Bird of Prey, Flightless Bird, Owl, Parrot, Pigeon, Shorebird, and Waterfowl.
+- Each bird automatically knows its own defining characteristic and wing count (a flightless bird has zero wings, for example).
+- **Rescues birds into aviaries**, and refuses to house any bird marked as extinct.
+- **Tracks food** by adding up the preferred foods of every bird currently housed, so you know what to stock.
+- Prints a **guest directory**: an index of which bird is in which aviary, and a simple map.
+- Validates input, for example requiring each bird to have between two and four preferred foods.
+
+---
+
+## Design at a glance
+
+```mermaid
+classDiagram
+    class Bird {
+        <<abstract>>
+        +getType() String
+        +getCharacteristic() String
+        +isExtinct() boolean
+        +getNumberOfWings() int
+        +getPreferredFood() List~FoodType~
+    }
+    class BirdOfPrey
+    class FlightlessBird
+    class Owl
+    class Parrot {
+        +getVocabularySize() int
+        +getFavoriteSaying() String
+    }
+    class Pigeon
+    class WaterBird {
+        <<abstract>>
+        +getBodyOfWater() WaterBody
+    }
+    class Shorebird
+    class Waterfowl
+    class Aviary {
+        +addBird(Bird) boolean
+        +getBirds() List~Bird~
+        +printSign() String
+    }
+    class Conservatory {
+        +rescueBird(Bird) boolean
+        +calculateFood() Map
+        +printIndex() String
+        +printMap() String
+    }
+
+    Bird <|-- BirdOfPrey
+    Bird <|-- FlightlessBird
+    Bird <|-- Owl
+    Bird <|-- Parrot
+    Bird <|-- Pigeon
+    Bird <|-- WaterBird
+    WaterBird <|-- Shorebird
+    WaterBird <|-- Waterfowl
+    Aviary o-- Bird : houses
+    Conservatory o-- Aviary : manages
+```
+
+The interesting design choices:
+
+- **A two-level inheritance hierarchy.** `Bird` is an abstract base for all birds. `WaterBird` is itself abstract and extends `Bird`, then `Shorebird` and `Waterfowl` extend that, so shared water-bird behavior lives in one place.
+- **Each subclass sets its own traits.** A bird's characteristic and wing count are set inside the subclass, so the rest of the program never hard-codes them.
+- **Enums instead of loose strings.** `FoodType` and `WaterBody` are enums, which makes invalid values impossible to pass in.
+- **Rules live with the right objects.** The "no extinct birds" rule lives in the aviary, and food tallying lives in the conservatory, which keeps responsibilities clear.
+
+---
+
+## Tech Stack
+
+| Area | Choice |
 |---|---|
-| Bird of Prey | Sharp, hooked beaks with visible nostrils |
-| Flightless Bird | Lives on the ground; 0 wings |
-| Owl | Facial disks that frame the eyes and bill |
-| Parrot | Short curved beak; can mimic sounds |
-| Pigeon | Feeds young "bird milk" similar to mammal milk |
-| Shorebird | Lives near wetlands, freshwater, saltwater, or ocean |
-| Waterfowl | Lives near fresh or saltwater sources |
+| Language | Java |
+| Testing | JUnit (BirdTest, ParrotTest, WaterBirdTest, AviaryTest, ConservatoryTest) |
+| Concepts | Multi-level inheritance, abstract classes, polymorphism, enums, input validation |
 
-Each bird tracks its **type**, **characteristic**, **extinction status**, **number of wings**, and **preferred foods (2–4 items)**. Water birds additionally track their **body of water**, and parrots track their **vocabulary size** and **favorite saying**.
+---
+
+## Getting Started
+
+### Prerequisites
+- A Java Development Kit (JDK 17 or newer)
+
+### Compile and run
+```bash
+javac -d out src/model/*.java src/management/*.java src/Main.java
+java -cp out Main
+```
+
+### Run the tests
+The tests under `test/` use JUnit. The easiest way to run them is to open the project in IntelliJ IDEA and run the test classes, or add JUnit to your classpath and run them from the command line.
 
 ---
 
 ## Project Structure
 
 ```
-BirdConservatory/
+.
 ├── src/
-│   ├── Main.java                        # Entry point / driver
 │   ├── model/
-│   │   ├── Bird.java                    # Abstract base class
-│   │   ├── BirdOfPrey.java
+│   │   ├── Bird.java          # Abstract base for all birds
+│   │   ├── BirdOfPrey.java    # } the five land birds
 │   │   ├── FlightlessBird.java
 │   │   ├── Owl.java
 │   │   ├── Parrot.java
 │   │   ├── Pigeon.java
-│   │   ├── WaterBird.java               # Abstract water bird base
-│   │   ├── Shorebird.java
+│   │   ├── WaterBird.java     # Abstract base for water birds
+│   │   ├── Shorebird.java     # } the two water birds
 │   │   ├── Waterfowl.java
-│   │   ├── FoodType.java                # Enum: 13 food types
-│   │   └── WaterBody.java               # Enum: 4 water body types
-│   └── management/
-│       ├── Aviary.java                  # Single aviary (max 5 birds)
-│       └── Conservatory.java            # Full conservatory (max 20 aviaries)
-├── test/
-│   ├── model/
-│   │   ├── BirdTest.java
-│   │   ├── ParrotTest.java
-│   │   └── WaterBirdTest.java
-│   └── management/
-│       ├── AviaryTest.java
-│       └── ConservatoryTest.java
-└── res/
-    └── UML_Class_Diagram.pdf
+│   │   ├── FoodType.java      # enum of food types
+│   │   └── WaterBody.java     # enum of water bodies
+│   ├── management/
+│   │   ├── Aviary.java        # Houses birds, rejects extinct ones
+│   │   └── Conservatory.java  # Rescues birds, tallies food, prints directory
+│   └── Main.java
+└── test/
+    ├── model/        # BirdTest, ParrotTest, WaterBirdTest
+    └── management/   # AviaryTest, ConservatoryTest
 ```
 
 ---
 
-## Class Hierarchy
+## What I Learned
 
-```
-Bird  (abstract)
-├── BirdOfPrey
-├── FlightlessBird
-├── Owl
-├── Parrot
-├── Pigeon
-└── WaterBird  (abstract)
-    ├── Shorebird
-    └── Waterfowl
-
-Conservatory  →  has many  →  Aviary  →  houses  →  Bird
-```
+This project was a study in modeling a real domain with object-oriented design: deciding what belongs in a base class versus a subclass, using a second abstract layer for water birds so shared behavior is not repeated, replacing error-prone strings with enums, and putting each business rule on the object responsible for it. The JUnit suite covers the bird types, the housing rules, and the food calculation.
 
 ---
 
-## Features
+## Author
 
-- **Rescue birds** into the conservatory — automatically assigned to the first compatible aviary
-- **Aviary signs** — detailed per-aviary description including species info, food, and classification-specific details (parrot sayings, water body, etc.)
-- **Bird lookup** — guests can look up which aviary any bird is in by name
-- **Conservatory map** — lists all occupied aviaries and their birds
-- **Alphabetical index** — all housed birds listed A–Z with their aviary location
-- **Food calculator** — tallies total food quantities needed across all housed birds
+**Pubudu Gunasekara**
+M.S. Computer Science, Northeastern University (Silicon Valley)
+Backend and distributed systems. Open to a software engineering co-op (Jan to Aug 2027).
 
----
-
-## Aviary Assignment Rules
-
-| Rule | Detail |
-|---|---|
-| Max aviaries | 20 |
-| Max birds per aviary | 5 |
-| Extinct birds | Never admitted to any aviary |
-| Restricted mixing | **FlightlessBird**, **BirdOfPrey**, and **Waterfowl** may only share an aviary with their own type |
-| Open mixing | **Owls**, **Parrots**, **Pigeons**, and **Shorebirds** may freely share an aviary with each other |
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-0A0A0A?style=flat-square&logo=googlechrome&logoColor=white)](https://pubudugunasekara.github.io/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/pubudugunasekera/)
+[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/PubuduGunasekara)
 
 ---
 
-## Enums
+<div align="center">
 
-**`FoodType`**
-```
-BERRIES, SEEDS, FRUIT, INSECTS, OTHER_BIRDS, EGGS,
-SMALL_MAMMALS, FISH, BUDS, LARVAE, AQUATIC_INVERTEBRATES,
-NUTS, VEGETATION
-```
+**Thanks for checking out this project.**
+If you found it useful or interesting, consider leaving a star, and feel free to reach out about backend, distributed systems, or co-op opportunities.
 
-**`WaterBody`**
-```
-WETLANDS, FRESHWATER, SALTWATER, OCEAN
-```
+Built by Pubudu Gunasekara · MIT License
 
----
-
-## How to Run
-
-### Prerequisites
-- Java 11 or higher
-- IntelliJ IDEA (recommended) or any Java IDE
-
-### Clone the repo
-```bash
-git clone https://github.com/<your-username>/Bird-Conservatory-Management-System
-.git
-cd Bird-Conservatory-Management-System
-
-```
-
-### Run from IntelliJ
-1. Open the project in IntelliJ IDEA
-2. Mark `src/` as the **Sources Root**
-3. Mark `test/` as the **Test Sources Root**
-4. Run `Main.java`
-
-### Run from the command line
-```bash
-# Compile
-javac -d out $(find src -name "*.java")
-
-# Run
-java -cp out Main
-```
-
-### Expected output includes
-- Rescue log (which birds were admitted / rejected)
-- Mixing rule demonstration
-- Per-aviary signs with full bird details
-- Guest bird lookup results
-- Conservatory map
-- Alphabetical bird index
-- Food supply summary
-
----
-
-## Running Tests
-
-The project uses **JUnit 4**. To run tests in IntelliJ:
-
-1. Add JUnit 4 to your project dependencies (via Maven/Gradle or download the JAR)
-2. Right-click the `test/` folder → **Run All Tests**
-
-Tests cover:
-- All bird subclass constructors and field validation
-- `preferredFood` boundary cases (exactly 2, exactly 4, too few, too many)
-- Aviary rules (add valid bird, reject extinct bird)
-- Conservatory rescue and food calculation
-- Polymorphism (subclasses stored as `Bird` references)
-
----
-
-## Building a JAR
-
-1. Go to **File → Project Structure → Artifacts → + → JAR → From modules with dependencies**
-2. Set **Main Class** to `Main`
-3. Click **OK**, then **Build → Build Artifacts → Build**
-4. The JAR will be in `out/artifacts/`
-
-```bash
-java -jar BirdConservatory.jar
-```
-
----
-
-## Tech Stack
-
-- **Language:** Java 11+
-- **Testing:** JUnit 4
-- **IDE:** IntelliJ IDEA
-- **Design:** OOP — inheritance, polymorphism, encapsulation, enums
-
----
-
-*CS5010 – Program Design Paradigms | Lab 1 | Pubudu Praneeth Gunasekara*
+</div>
